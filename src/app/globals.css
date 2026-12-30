@@ -67,7 +67,7 @@ html {
 body {
   background: var(--sj-bg);
   color: var(--sj-text);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), "Nirmala UI", "Noto Sans", "Noto Sans Devanagari", Arial, Helvetica, sans-serif;
   font-size: 14px;
   font-weight: 400;
 }

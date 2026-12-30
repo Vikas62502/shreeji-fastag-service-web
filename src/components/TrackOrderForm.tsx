@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type TrackResult = {
   found: boolean;
@@ -13,11 +14,16 @@ type TrackResult = {
 };
 
 export function TrackOrderForm() {
+  const { t, lang } = useLanguage();
   const [orderCode, setOrderCode] = useState("");
   const [mobile, setMobile] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<TrackResult | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setError("");
+  }, [lang]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -32,12 +38,12 @@ export function TrackOrderForm() {
       });
       const data = (await response.json()) as TrackResult & { message?: string };
       if (!response.ok) {
-        setError(data.message || "Could not track the order.");
+        setError(data.message || t("trackFailed"));
         return;
       }
       setResult(data);
     } catch {
-      setError("Could not reach the server. Try again.");
+      setError(t("serverUnreachable"));
     } finally {
       setLoading(false);
     }
@@ -47,28 +53,28 @@ export function TrackOrderForm() {
     <div className="sj-card p-5 sm:p-6">
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <label className="sj-label">
-          Order code
+          {t("orderCode")}
           <input className="sj-input mt-2 uppercase" value={orderCode} onChange={(e) => setOrderCode(e.target.value)} />
         </label>
         <label className="sj-label">
-          Mobile number
+          {t("mobileNumber")}
           <input className="sj-input mt-2" inputMode="numeric" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value)} />
         </label>
         <button type="submit" disabled={loading} className="sj-btn sm:col-span-2">
-          {loading ? "Checking..." : "Check status"}
+          {loading ? t("checking") : t("checkStatus")}
         </button>
       </form>
       {error ? <p className="sj-alert-error mt-4">{error}</p> : null}
       {result && !result.found ? (
-        <p className="mt-4 text-sm text-[var(--sj-muted)]">No order matched that code and mobile number.</p>
+        <p className="mt-4 text-sm text-[var(--sj-muted)]">{t("noOrderMatch")}</p>
       ) : null}
       {result?.found ? (
         <div className="mt-4 rounded-2xl bg-[var(--sj-alt)] p-4 text-sm">
-          <p><span className="font-semibold">{result.orderCode}</span> · Car {result.vehicleNumber}</p>
-          <p className="mt-1">Status: <span className="font-semibold capitalize">{result.status}</span></p>
-          <p>Payment: <span className="font-semibold capitalize">{result.paymentStatus}</span></p>
-          <p>Amount: ₹{Number(result.amount || 0).toFixed(2)}</p>
-          <p>Fulfilment: {result.deliveryOption === "takeaway" ? "Takeaway" : "Delivery"}</p>
+          <p><span className="font-semibold">{result.orderCode}</span> · {t("car")} {result.vehicleNumber}</p>
+          <p className="mt-1">{t("status")}: <span className="font-semibold capitalize">{result.status}</span></p>
+          <p>{t("payment")}: <span className="font-semibold capitalize">{result.paymentStatus}</span></p>
+          <p>{t("amount")}: ₹{Number(result.amount || 0).toFixed(2)}</p>
+          <p>{t("fulfilment")}: {result.deliveryOption === "takeaway" ? t("takeaway") : t("delivery")}</p>
         </div>
       ) : null}
     </div>

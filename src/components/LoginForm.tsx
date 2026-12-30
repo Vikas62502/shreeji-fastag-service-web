@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { homePathForRole, safeNextPath } from "@/lib/auth-redirect";
 
 type FieldErrors = {
@@ -14,6 +15,7 @@ type FieldErrors = {
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t, lang } = useLanguage();
   const nextPath = safeNextPath(searchParams.get("next"), "");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,6 +24,11 @@ export function LoginForm() {
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+
+  useEffect(() => {
+    setErrors({});
+    setFormError("");
+  }, [lang]);
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" })
@@ -39,14 +46,13 @@ export function LoginForm() {
   function validate(): FieldErrors {
     const nextErrors: FieldErrors = {};
     if (!email.trim()) {
-      nextErrors.email = "Email address or mobile number is required.";
+      nextErrors.email = t("emailRequired");
     }
     if (!password) {
-      nextErrors.password = "Password is required.";
+      nextErrors.password = t("passwordRequired");
     }
     if (!consent) {
-      nextErrors.consent =
-        "You must agree to the Privacy Policy and Terms & Conditions before signing in.";
+      nextErrors.consent = t("consentRequired");
     }
     return nextErrors;
   }
@@ -75,20 +81,20 @@ export function LoginForm() {
         user?: { role?: string };
       };
       if (!response.ok) {
-        setFormError(data.message || "Login failed.");
+        setFormError(data.message || t("loginFailed"));
         return;
       }
       router.push(nextPath || homePathForRole(data.user?.role));
       router.refresh();
     } catch {
-      setFormError("Could not reach the server. Try again.");
+      setFormError(t("serverUnreachable"));
     } finally {
       setSubmitting(false);
     }
   }
 
   if (checkingSession) {
-    return <p className="text-sm text-[var(--sj-muted)]">Checking your session...</p>;
+    return <p className="text-sm text-[var(--sj-muted)]">{t("checkingSession")}</p>;
   }
 
   return (
@@ -99,7 +105,7 @@ export function LoginForm() {
     >
       <div>
         <label htmlFor="email" className="sj-label">
-          Email address or mobile number
+          {t("emailOrMobile")}
         </label>
         <input
           id="email"
@@ -118,7 +124,7 @@ export function LoginForm() {
 
       <div>
         <label htmlFor="password" className="sj-label">
-          Password
+          {t("password")}
         </label>
         <input
           id="password"
@@ -149,13 +155,13 @@ export function LoginForm() {
             required
           />
           <p id="consent-label" className="text-sm leading-6 text-[var(--sj-text)]">
-            I have read and agree to the{" "}
+            {t("agreePrefix")}{" "}
             <Link href="/privacy-policy" className="sj-link underline">
-              Privacy Policy
+              {t("privacyPolicy")}
             </Link>{" "}
-            and{" "}
+            {t("agreeAnd")}{" "}
             <Link href="/terms" className="sj-link underline">
-              Terms & Conditions
+              {t("terms")}
             </Link>
             .
           </p>
@@ -174,7 +180,7 @@ export function LoginForm() {
         disabled={submitting}
         className="sj-btn w-full"
       >
-        {submitting ? "Signing in..." : "Sign in"}
+        {submitting ? t("signingIn") : t("signIn")}
       </button>
     </form>
   );

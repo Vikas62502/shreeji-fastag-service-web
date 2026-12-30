@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { shop } from "@/lib/shop";
 
 type Photo = { dataBase64: string; mimeType: string } | null;
@@ -41,6 +42,7 @@ async function fileToPhoto(file: File): Promise<Photo> {
 }
 
 export function DirectOrderForm() {
+  const { t, lang } = useLanguage();
   const [customerName, setCustomerName] = useState("");
   const [mobile, setMobile] = useState("");
   const [dob, setDob] = useState("");
@@ -60,31 +62,35 @@ export function DirectOrderForm() {
   const [submitting, setSubmitting] = useState(false);
   const [doneCode, setDoneCode] = useState("");
 
+  useEffect(() => {
+    setError("");
+  }, [lang]);
+
   const total = useMemo(
     () => shop.fastagPrice + (addHolder ? shop.holderPrice : 0),
     [addHolder],
   );
 
   function validate(): string {
-    if (customerName.trim().length < 2) return "Enter the customer name.";
-    if (!/^[6-9]\d{9}$/.test(mobile.trim())) return "Enter a valid 10-digit mobile number.";
-    if (!dob) return "Select the date of birth.";
-    if (!/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(pan.trim())) return "Enter a valid PAN number.";
-    if (vehicleNumber.trim().length < 6) return "Enter the car number.";
+    if (customerName.trim().length < 2) return t("errName");
+    if (!/^[6-9]\d{9}$/.test(mobile.trim())) return t("errMobile");
+    if (!dob) return t("errDob");
+    if (!/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(pan.trim())) return t("errPan");
+    if (vehicleNumber.trim().length < 6) return t("errCar");
     if (deliveryOption === "delivery") {
-      if (address.trim().length < 5) return "Enter the delivery address.";
-      if (!/^\d{6}$/.test(pincode.trim())) return "Enter a 6-digit pincode.";
+      if (address.trim().length < 5) return t("errAddress");
+      if (!/^\d{6}$/.test(pincode.trim())) return t("errPincode");
     } else if (pincode.trim() && !/^\d{6}$/.test(pincode.trim())) {
-      return "Enter a 6-digit pincode.";
+      return t("errPincode");
     }
-    if (!consent) return "Agree to the Privacy Policy and Terms & Conditions to place the order.";
+    if (!consent) return t("errConsent");
     return "";
   }
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
     if (file.size > 8 * 1024 * 1024) {
-      setError("Keep the photo under 8 MB.");
+      setError(t("photoTooBig"));
       return;
     }
     setError("");
@@ -129,12 +135,12 @@ export function DirectOrderForm() {
         order?: { orderCode?: string; customerCode?: string };
       };
       if (!response.ok) {
-        setError(data.message || "Could not place the order.");
+        setError(data.message || t("orderFailed"));
         return;
       }
       setDoneCode(data.order?.orderCode || data.order?.customerCode || "");
     } catch {
-      setError("Could not reach the server. Try again.");
+      setError(t("serverUnreachable"));
     } finally {
       setSubmitting(false);
     }
@@ -146,11 +152,11 @@ export function DirectOrderForm() {
     );
     return (
       <div className="sj-card space-y-4 p-5 sm:p-6">
-        <p className="sj-alert-success">Order received.</p>
+        <p className="sj-alert-success">{t("orderReceived")}</p>
         <p className="text-sm text-[var(--sj-muted)]">
-          Order code: <span className="font-semibold text-[var(--sj-text)]">{doneCode}</span>. Keep this code to track the order.
+          {t("orderCodeKeep", { code: doneCode })}
         </p>
-        <p className="text-sm text-[var(--sj-text)]">Total bill: ₹{total}</p>
+        <p className="text-sm text-[var(--sj-text)]">{t("totalBill")}: ₹{total}</p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <a
             href={`https://wa.me/91${shop.contact}?text=${wa}`}
@@ -158,10 +164,10 @@ export function DirectOrderForm() {
             rel="noreferrer"
             className="sj-btn"
           >
-            Confirm on WhatsApp
+            {t("confirmWhatsapp")}
           </a>
           <Link href="/orders" className="sj-btn-ghost">
-            Track order
+            {t("trackOrder")}
           </Link>
         </div>
       </div>
@@ -171,30 +177,30 @@ export function DirectOrderForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <section className="sj-card space-y-4 p-5 sm:p-6">
-        <h2 className="sj-h2">1. Customer details</h2>
+        <h2 className="sj-h2">{t("customerDetails")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="sj-label">
-            Customer name
+            {t("customerName")}
             <input className="sj-input mt-2" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
           </label>
           <label className="sj-label">
-            Mobile number
+            {t("mobileNumber")}
             <input className="sj-input mt-2" inputMode="numeric" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value)} />
           </label>
           <label className="sj-label">
-            Date of birth
+            {t("dob")}
             <input className="sj-input mt-2" type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
           </label>
           <label className="sj-label">
-            PAN card number
+            {t("pan")}
             <input className="sj-input mt-2 uppercase" maxLength={10} value={pan} onChange={(e) => setPan(e.target.value)} />
           </label>
         </div>
-        <p className="text-sm text-[var(--sj-muted)]">PAN and date of birth are saved only for KYC on this order.</p>
+        <p className="text-sm text-[var(--sj-muted)]">{t("kycNote")}</p>
       </section>
 
       <section className="sj-card space-y-4 p-5 sm:p-6">
-        <h2 className="sj-h2">2. Car details</h2>
+        <h2 className="sj-h2">{t("carDetails")}</h2>
         <div className="grid grid-cols-2 gap-2">
           {(["delivery", "takeaway"] as const).map((option) => (
             <button
@@ -203,42 +209,42 @@ export function DirectOrderForm() {
               onClick={() => setDeliveryOption(option)}
               className={deliveryOption === option ? "sj-btn" : "sj-btn-ghost"}
             >
-              {option === "delivery" ? "Delivery" : "Takeaway"}
+              {option === "delivery" ? t("delivery") : t("takeaway")}
             </button>
           ))}
         </div>
         {deliveryOption === "takeaway" ? (
           <p className="text-sm text-[var(--sj-muted)]">
-            Takeaway has no delivery charge. Collect the FASTag from the shop. Address and pincode are optional.
+            {t("takeawayNote")}
           </p>
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="sj-label">
-            Car number
+            {t("carNumber")}
             <input className="sj-input mt-2 uppercase" value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} placeholder="GJ05AB1234" />
           </label>
           <label className="sj-label">
-            Car type
+            {t("carType")}
             <select className="sj-input mt-2" value={vehicleType} onChange={(e) => setVehicleType(e.target.value as "private" | "commercial")}>
-              <option value="private">Private car</option>
-              <option value="commercial">Commercial car</option>
+              <option value="private">{t("privateCar")}</option>
+              <option value="commercial">{t("commercialCar")}</option>
             </select>
           </label>
           <label className="sj-label">
-            FASTag barcode number (if any)
+            {t("barcode")}
             <input className="sj-input mt-2" value={barcode} onChange={(e) => setBarcode(e.target.value)} />
           </label>
           <label className="sj-label">
-            Delivery address
+            {t("deliveryAddress")}
             <input className="sj-input mt-2" value={address} onChange={(e) => setAddress(e.target.value)} />
           </label>
           <label className="sj-label">
-            Pincode
+            {t("pincode")}
             <input className="sj-input mt-2" inputMode="numeric" maxLength={6} value={pincode} onChange={(e) => setPincode(e.target.value)} />
           </label>
         </div>
         <label className="sj-label">
-          Car front number plate photo
+          {t("platePhoto")}
           <input
             className="sj-input mt-2"
             type="file"
@@ -248,59 +254,57 @@ export function DirectOrderForm() {
         </label>
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Selected number plate" className="h-24 w-24 rounded-xl object-cover" />
+          <img src={preview} alt={t("selectedPlate")} className="h-24 w-24 rounded-xl object-cover" />
         ) : null}
         <figure className="w-40 overflow-hidden rounded-xl border border-[var(--sj-border)]">
           <Image
             src="/shop/car-plate-sample.jpg"
-            alt="Sample front number plate photo"
+            alt={t("samplePlate")}
             width={160}
             height={120}
             className="h-28 w-40 object-cover"
           />
-          <figcaption className="px-2 py-1 text-xs text-[var(--sj-muted)]">Sample plate photo</figcaption>
+          <figcaption className="px-2 py-1 text-xs text-[var(--sj-muted)]">{t("samplePlateCaption")}</figcaption>
         </figure>
       </section>
 
       <section className="sj-card space-y-4 p-5 sm:p-6">
-        <h2 className="sj-h2">3. Cart and bill</h2>
+        <h2 className="sj-h2">{t("cartBill")}</h2>
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--sj-alt)] p-4">
           <div className="flex items-center gap-3">
-            <Image src="/shop/bajaj-fastag.jpg" alt="Bajaj FASTag" width={80} height={56} className="h-14 w-20 rounded-lg object-cover" />
+            <Image src="/shop/bajaj-fastag.jpg" alt={t("fastag")} width={80} height={56} className="h-14 w-20 rounded-lg object-cover" />
             <div>
-              <p className="font-semibold">Bajaj FASTag</p>
-              <p className="text-sm text-[var(--sj-muted)]">Private / Commercial car</p>
+              <p className="font-semibold">{t("fastag")}</p>
+              <p className="text-sm text-[var(--sj-muted)]">{t("privateCommercial")}</p>
             </div>
           </div>
           <p className="text-lg font-bold">₹{shop.fastagPrice}</p>
         </div>
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--sj-alt)] p-4">
           <div className="flex items-center gap-3">
-            <Image src="/shop/fastag-holder.jpg" alt="FASTag holder" width={80} height={56} className="h-14 w-20 rounded-lg object-cover" />
+            <Image src="/shop/fastag-holder.jpg" alt={t("holder")} width={80} height={56} className="h-14 w-20 rounded-lg object-cover" />
             <div>
-              <p className="font-semibold">FASTag holder</p>
-              <p className="text-sm text-[var(--sj-muted)]">Optional separate product</p>
+              <p className="font-semibold">{t("holder")}</p>
+              <p className="text-sm text-[var(--sj-muted)]">{t("holderNote")}</p>
             </div>
           </div>
           <div className="text-right">
             <p className="text-lg font-bold">₹{shop.holderPrice}</p>
             <button type="button" className="sj-btn-ghost mt-2" onClick={() => setAddHolder((value) => !value)}>
-              {addHolder ? "Remove from cart" : "Add to cart"}
+              {addHolder ? t("removeFromCart") : t("addToCart")}
             </button>
           </div>
         </div>
         {deliveryOption === "delivery" ? (
           <div className="rounded-2xl bg-[var(--sj-alt)] p-4">
-            <p className="font-semibold">Delivery</p>
-            <p className="mt-1 text-sm text-[var(--sj-muted)]">
-              In Surat, delivery is by Porter/Rapido. Outside Surat, courier tracking is shared after dispatch. Delivery charge is collected at delivery time.
-            </p>
+            <p className="font-semibold">{t("delivery")}</p>
+            <p className="mt-1 text-sm text-[var(--sj-muted)]">{t("deliveryNote")}</p>
             <button
               type="button"
               className="sj-btn-ghost mt-3"
               onClick={() => {
                 if (!navigator.geolocation) {
-                  setError("Location was not found. Type the address and place the order.");
+                  setError(t("locationFail"));
                   return;
                 }
                 navigator.geolocation.getCurrentPosition(
@@ -311,44 +315,42 @@ export function DirectOrderForm() {
                       lng: pos.coords.longitude.toFixed(6),
                     });
                   },
-                  () => setError("Location was not found. Type the address and place the order."),
+                  () => setError(t("locationFail")),
                   { timeout: 10000 },
                 );
               }}
             >
-              Use current location
+              {t("useLocation")}
             </button>
             {location ? (
-              <p className="mt-2 text-sm font-medium">Location code: {location.code}</p>
+              <p className="mt-2 text-sm font-medium">{t("locationCode", { code: location.code })}</p>
             ) : null}
           </div>
         ) : null}
         <dl className="space-y-2 text-sm">
-          <div className="flex justify-between"><dt>Bajaj FASTag</dt><dd>₹{shop.fastagPrice}</dd></div>
-          {addHolder ? <div className="flex justify-between"><dt>FASTag holder</dt><dd>₹{shop.holderPrice}</dd></div> : null}
+          <div className="flex justify-between"><dt>{t("fastag")}</dt><dd>₹{shop.fastagPrice}</dd></div>
+          {addHolder ? <div className="flex justify-between"><dt>{t("holder")}</dt><dd>₹{shop.holderPrice}</dd></div> : null}
           <div className="flex justify-between border-t border-[var(--sj-border)] pt-2 text-base font-semibold">
-            <dt>Total bill</dt><dd>₹{total}</dd>
+            <dt>{t("totalBill")}</dt><dd>₹{total}</dd>
           </div>
         </dl>
       </section>
 
       <section className="sj-card space-y-4 p-5 sm:p-6">
-        <h2 className="sj-h2">4. Place order</h2>
-        <p className="text-sm text-[var(--sj-muted)]">
-          Submit the order now. Payment can be confirmed by the shop. No customer ID is required.
-        </p>
+        <h2 className="sj-h2">{t("placeOrder")}</h2>
+        <p className="text-sm text-[var(--sj-muted)]">{t("placeOrderNote")}</p>
         <label className="flex items-start gap-3 text-sm leading-6">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4" />
           <span>
-            I have read and agree to the{" "}
-            <Link href="/privacy-policy" className="sj-link underline">Privacy Policy</Link>
-            {" "}and{" "}
-            <Link href="/terms" className="sj-link underline">Terms & Conditions</Link>.
+            {t("agreePrefix")}{" "}
+            <Link href="/privacy-policy" className="sj-link underline">{t("privacyPolicy")}</Link>
+            {" "}{t("agreeAnd")}{" "}
+            <Link href="/terms" className="sj-link underline">{t("terms")}</Link>.
           </span>
         </label>
         {error ? <p className="sj-alert-error">{error}</p> : null}
         <button type="submit" disabled={submitting} className="sj-btn w-full">
-          {submitting ? "Placing order..." : "Create order"}
+          {submitting ? t("placingOrder") : t("createOrder")}
         </button>
       </section>
     </form>

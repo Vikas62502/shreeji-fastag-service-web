@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SignupIntro } from "@/components/SignupIntro";
 
 export const metadata: Metadata = {
   title: "Create order",
@@ -7,16 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function SignupPage() {
-  return (
-    <main className="sj-page max-w-xl">
-      <h1 className="sj-h1">Create a Bajaj FASTag order</h1>
-      <p className="sj-lead">
-        A customer ID is not required.{" "}
-        <Link href="/buy" className="sj-link underline">
-          Create an order
-        </Link>
-        .
-      </p>
-    </main>
-  );
+  return <SignupIntro />;
 }

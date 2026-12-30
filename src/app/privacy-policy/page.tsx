@@ -3,6 +3,12 @@ import {
   privacyPolicyIntro,
   privacyPolicySections,
 } from "@/content/privacy-policy";
+import {
+  LegalEnglishNote,
+  LegalTitle,
+  LegalTocHeading,
+  LegalUpdated,
+} from "@/components/LegalChrome";
 import { company, displayOrPending, isPending } from "@/lib/company";
 
 export const metadata: Metadata = {
@@ -34,13 +40,11 @@ export default function PrivacyPolicyPage() {
         <p className="text-sm font-medium uppercase tracking-wide text-[var(--sj-accent-teal)]">
           {company.brandName}
         </p>
-        <h1 className="sj-h1 mt-2">Privacy Policy</h1>
-        <p className="mt-3 text-sm text-[var(--sj-muted)]">
-          Last Updated:{" "}
-          <time dateTime={company.lastUpdatedIso}>{company.lastUpdated}</time>
-        </p>
+        <LegalTitle kind="privacy" />
+        <LegalUpdated iso={company.lastUpdatedIso} label={company.lastUpdated} />
+        <LegalEnglishNote />
 
-        <div className="mt-8 space-y-4 text-sm leading-7 text-[var(--sj-text)] sm:text-base">
+        <div dir="ltr" className="mt-8 space-y-4 text-sm leading-7 text-[var(--sj-text)] sm:text-base">
           {privacyPolicyIntro.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -50,10 +54,8 @@ export default function PrivacyPolicyPage() {
           aria-labelledby="toc-heading"
           className="mt-10 rounded-[18px] border border-[var(--sj-border)] bg-[var(--sj-alt)] p-5"
         >
-          <h2 id="toc-heading" className="sj-h2">
-            Table of contents
-          </h2>
-          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-[var(--sj-primary)]">
+          <LegalTocHeading id="toc-heading" />
+          <ol dir="ltr" className="mt-4 list-decimal space-y-2 pl-5 text-sm text-[var(--sj-primary)]">
             {privacyPolicySections.map((section) => (
               <li key={section.id}>
                 <a
@@ -67,7 +69,7 @@ export default function PrivacyPolicyPage() {
           </ol>
         </nav>
 
-        <div className="mt-10 space-y-10">
+        <div dir="ltr" className="mt-10 space-y-10">
           {privacyPolicySections.map((section) => (
             <section key={section.id} id={section.id} aria-labelledby={`${section.id}-heading`}>
               <h2 id={`${section.id}-heading`} className="sj-h2">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type SessionUser = {
   id: number;
@@ -13,6 +14,7 @@ type SessionUser = {
 export function AuthNav({ stacked = false }: { stacked?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [user, setUser] = useState<SessionUser | null>(null);
   const wrap = stacked
     ? "flex flex-col gap-2"
@@ -48,7 +50,7 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
     return (
       <div className={wrap}>
         <Link href="/login" className={primary}>
-          Staff sign in
+          {t("staffSignIn")}
         </Link>
       </div>
     );
@@ -58,11 +60,11 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
     <div className={wrap}>
       {user.role === "master" ? (
         <Link href="/wallet" className={item}>
-          Wallet
+          {t("wallet")}
         </Link>
       ) : null}
       <button type="button" onClick={logout} className={primary}>
-        Sign out
+        {t("signOut")}
       </button>
     </div>
   );
