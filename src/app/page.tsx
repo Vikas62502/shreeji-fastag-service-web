@@ -1,69 +1,89 @@
 import Image from "next/image";
+import Link from "next/link";
+import { company } from "@/lib/company";
+
+const services = [
+  {
+    href: "/signup",
+    title: "Create a customer ID",
+    body: "Create an account with your mobile number and address, then register a Bajaj FASTag.",
+  },
+  {
+    href: "/bajaj/registration",
+    title: "Register a Bajaj FASTag",
+    body: "Verify OTP, upload RC and vehicle documents, and register the tag on your vehicle.",
+  },
+  {
+    href: "/tag-status",
+    title: "Check Bajaj tag status",
+    body: "Enter the tag serial number and vehicle number to check Bajaj tag status.",
+  },
+  {
+    href: "/orders",
+    title: "My registrations",
+    body: "Review the Bajaj FASTag registrations made with your customer account.",
+  },
+  {
+    href: "/login",
+    title: "Sign in",
+    body: "Sign in with the email or mobile number used to create your customer ID.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <main className="sj-page">
+      <section className="sj-hero">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <span className="sj-pill">Bajaj FASTag</span>
+            <h1 className="mt-4 text-[28px] font-bold tracking-tight text-white sm:text-[34px]">
+              {company.brandName}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-white/90 sm:text-base">
+              Create a customer ID, register your Bajaj FASTag, and check tag
+              status from one place.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link href="/signup" className="sj-btn">
+                Create account
+              </Link>
+              <Link href="/bajaj/registration" className="sj-btn-ghost border-white/40 bg-white/15 text-white">
+                Register tag
+              </Link>
+              <Link href="/tag-status" className="sj-btn-ghost border-white/40 bg-white/15 text-white">
+                Check tag status
+              </Link>
+            </div>
+          </div>
+          <div className="mx-auto w-40 shrink-0 rounded-[24px] bg-white p-3 shadow-lg sm:w-48">
             <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+              src="/shreeji-logo.png"
+              alt={company.brandName}
+              width={192}
+              height={192}
+              className="h-auto w-full object-contain"
+              priority
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="sj-h2">What customers can do</h2>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+          {services.map((service) => (
+            <li key={service.title}>
+              <Link href={service.href} className="sj-service-card">
+                <span className="block text-[15px] font-semibold text-[var(--sj-text)]">
+                  {service.title}
+                </span>
+                <span className="mt-2 block text-sm leading-6">{service.body}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
   );
 }

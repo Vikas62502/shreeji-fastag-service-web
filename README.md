@@ -7,16 +7,14 @@ Bajaj FASTag registration website for Shreeji FASTag. The site uses the CBPL bac
 - `/` Home
 - `/login` Customer or master sign-in with mandatory Privacy Policy and Terms consent
 - `/signup` Create a customer ID with address
-- `/buy` Create a Bajaj order, select quantity, add address, and pay
-- `/my-orders` Customer Bajaj orders
+- `/bajaj/registration` Customer Bajaj FASTag registration flow
 - `/tag-status` Check Bajaj tag status with serial number and VRN
-- `/bajaj/registration` Bajaj FASTag registration flow
-- `/orders` Bajaj FASTag orders, customer orders, and registration history
+- `/orders` Customer Bajaj FASTag registration history
 - `/wallet` Master wallet balance and transactions
 - `/privacy-policy` Privacy Policy
 - `/terms` Terms & Conditions
 
-This site is scoped to master `3097` (`MAS000025`). Customer orders, tag issue, wallet debit, and transactions all use that master ID. The order bank is Bajaj.
+This site is customer-oriented and scoped to master `3097` (`MAS000025`). Customers create an ID and register Bajaj FASTags. Tag issue, wallet debit, and transactions use that master ID.
 
 ## Backend
 
