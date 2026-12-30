@@ -16,13 +16,13 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const wrap = stacked
     ? "flex flex-col gap-2"
-    : "flex flex-wrap items-center gap-2";
+    : "flex items-center gap-2";
   const item = stacked
     ? "rounded-2xl bg-white/10 px-3 py-2 text-sm font-medium text-white"
-    : "rounded-full px-3 py-2 text-sm font-medium text-[var(--sj-muted)] hover:bg-[var(--sj-alt)] hover:text-[var(--sj-text)]";
+    : "whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-[var(--sj-muted)] hover:bg-[var(--sj-alt)] hover:text-[var(--sj-text)]";
   const primary = stacked
     ? "rounded-2xl bg-white px-3 py-2 text-center text-sm font-medium text-[var(--sj-primary)]"
-    : "rounded-full bg-gradient-to-r from-[#3B2F7E] to-[#14B8A6] px-3 py-2 text-sm font-medium text-white";
+    : "whitespace-nowrap rounded-full bg-gradient-to-r from-[#3B2F7E] to-[#14B8A6] px-4 py-2 text-sm font-medium text-white";
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" })
@@ -47,9 +47,6 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
   if (!user) {
     return (
       <div className={wrap}>
-        <Link href="/bajaj/registration" className={item}>
-          Register tag
-        </Link>
         <Link href="/signup" className={item}>
           Create account
         </Link>
@@ -62,12 +59,6 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
 
   return (
     <div className={wrap}>
-      <Link href="/bajaj/registration" className={item}>
-        Register tag
-      </Link>
-      <Link href="/orders" className={item}>
-        My registrations
-      </Link>
       {user.role === "master" ? (
         <Link href="/wallet" className={item}>
           Wallet
