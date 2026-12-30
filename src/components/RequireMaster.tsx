@@ -21,7 +21,7 @@ export function RequireMaster({ children }: { children: ReactNode }) {
           user: { id?: number; role?: string } | null;
         };
         if (data.user?.role === "customer") {
-          router.replace("/bajaj/registration");
+          router.replace("/buy");
           return;
         }
         if (!isShreejiMaster(data.user)) {

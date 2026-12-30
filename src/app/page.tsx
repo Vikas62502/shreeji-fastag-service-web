@@ -1,17 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { company } from "@/lib/company";
+import { shop } from "@/lib/shop";
 
 const services = [
   {
-    href: "/signup",
-    title: "Create a customer ID",
-    body: "Create an account with your mobile number and address, then register a Bajaj FASTag.",
+    href: "/buy",
+    title: "Create a FASTag order",
+    body: "Place a Bajaj FASTag order with your name, car number, and delivery details. No customer ID is required.",
   },
   {
-    href: "/bajaj/registration",
-    title: "Register a Bajaj FASTag",
-    body: "Verify OTP, upload RC and vehicle documents, and register the tag on your vehicle.",
+    href: "/orders",
+    title: "Track an order",
+    body: "Check order status with the order code and mobile number.",
   },
   {
     href: "/tag-status",
@@ -19,14 +20,9 @@ const services = [
     body: "Enter the tag serial number and vehicle number to check Bajaj tag status.",
   },
   {
-    href: "/orders",
-    title: "My registrations",
-    body: "Review the Bajaj FASTag registrations made with your customer account.",
-  },
-  {
     href: "/login",
-    title: "Sign in",
-    body: "Sign in with the email or mobile number used to create your customer ID.",
+    title: "Staff sign in",
+    body: "Master sign-in for wallet, registrations, and the full order list.",
   },
 ];
 
@@ -36,20 +32,19 @@ export default function Home() {
       <section className="sj-hero">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <span className="sj-pill">Bajaj FASTag</span>
+            <span className="sj-pill">Bajaj FASTag · ₹{shop.fastagPrice}</span>
             <h1 className="mt-4 text-[28px] font-bold tracking-tight text-white sm:text-[34px]">
               {company.brandName}
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-7 text-white/90 sm:text-base">
-              Create a customer ID, register your Bajaj FASTag, and check tag
-              status from one place.
+              Create a Bajaj FASTag order directly. No customer ID is required.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link href="/signup" className="sj-btn">
-                Create account
+              <Link href="/buy" className="sj-btn">
+                Create order
               </Link>
-              <Link href="/bajaj/registration" className="sj-btn-ghost border-white/40 bg-white/15 text-white">
-                Register tag
+              <Link href="/orders" className="sj-btn-ghost border-white/40 bg-white/15 text-white">
+                Track order
               </Link>
               <Link href="/tag-status" className="sj-btn-ghost border-white/40 bg-white/15 text-white">
                 Check tag status

@@ -39,12 +39,24 @@ export type BuyOrderRecord = {
   city: string;
   state: string;
   pincode: string;
-  status: "requested" | "paid";
-  paymentStatus: "pending" | "paid";
+  status: "requested" | "paid" | "new" | "processing" | "done" | "cancelled";
+  paymentStatus: "pending" | "paid" | "verified";
   paymentRef?: string;
   backendOrderId?: string;
   createdAt: string;
+  orderCode?: string;
+  dob?: string;
+  pan?: string;
+  barcode?: string;
+  holderAdded?: boolean;
+  deliveryOption?: "delivery" | "takeaway";
+  locationCode?: string;
+  latitude?: string;
+  longitude?: string;
+  carPhotoFile?: string;
 };
+
+export type PublicOrder = Omit<BuyOrderRecord, "pan" | "dob" | "carPhotoFile">;
 
 type StoreShape = {
   nextCustomerId: number;
@@ -201,6 +213,101 @@ export async function createBuyOrder(input: {
   store.nextOrderId += 1;
   await writeStore(store);
   return order;
+}
+
+function makeOrderCode(): string {
+  return `SF${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString("hex").toUpperCase()}`;
+}
+
+export function publicOrder(order: BuyOrderRecord): PublicOrder {
+  const rest = { ...order };
+  delete rest.pan;
+  delete rest.dob;
+  delete rest.carPhotoFile;
+  return rest;
+}
+
+export async function createDirectOrder(input: {
+  name: string;
+  mobile: string;
+  dob: string;
+  pan: string;
+  vehicleNumber: string;
+  vehicleType: "private" | "commercial";
+  address: string;
+  pincode: string;
+  barcode: string;
+  holderAdded: boolean;
+  deliveryOption: "delivery" | "takeaway";
+  locationCode: string;
+  latitude: string;
+  longitude: string;
+  paymentRef: string;
+  amount: number;
+  carPhoto?: { bytes: Buffer; extension: string } | null;
+}): Promise<BuyOrderRecord> {
+  const store = await readStore();
+  const orderCode = makeOrderCode();
+  let carPhotoFile: string | undefined;
+  if (input.carPhoto) {
+    const photoDir = path.join(DATA_DIR, "order-photos");
+    await mkdir(photoDir, { recursive: true });
+    carPhotoFile = `${orderCode}.${input.carPhoto.extension}`;
+    await writeFile(path.join(photoDir, carPhotoFile), input.carPhoto.bytes);
+  }
+
+  const order: BuyOrderRecord = {
+    id: store.nextOrderId,
+    customerId: null,
+    customerCode: orderCode,
+    masterId: shreejiMaster.id,
+    name: input.name.trim(),
+    mobile: input.mobile.replace(/\D/g, ""),
+    vehicleNo: input.vehicleNumber.replace(/[\s-]/g, "").toUpperCase(),
+    vehicleClass: input.vehicleType === "commercial" ? "commercial" : "private",
+    vehicleType: input.vehicleType,
+    quantity: 1,
+    bank: "Bajaj",
+    unitCost: input.amount - (input.holderAdded ? 80 : 0),
+    amount: input.amount,
+    address: input.address.trim(),
+    city: "",
+    state: "",
+    pincode: input.pincode.trim(),
+    status: "new",
+    paymentStatus: input.paymentRef ? "paid" : "pending",
+    paymentRef: input.paymentRef || undefined,
+    createdAt: new Date().toISOString(),
+    orderCode,
+    dob: input.dob,
+    pan: input.pan.toUpperCase(),
+    barcode: input.barcode.trim(),
+    holderAdded: input.holderAdded,
+    deliveryOption: input.deliveryOption,
+    locationCode: input.locationCode,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    carPhotoFile,
+  };
+  store.orders.push(order);
+  store.nextOrderId += 1;
+  await writeStore(store);
+  return order;
+}
+
+export async function trackBuyOrder(
+  orderCode: string,
+  mobile: string,
+): Promise<PublicOrder | null> {
+  const store = await readStore();
+  const code = orderCode.trim().toUpperCase();
+  const digits = mobile.replace(/\D/g, "");
+  const order = store.orders.find(
+    (row) =>
+      (row.orderCode || row.customerCode).toUpperCase() === code &&
+      row.mobile === digits,
+  );
+  return order ? publicOrder(order) : null;
 }
 
 export async function listBuyOrders(filter?: {

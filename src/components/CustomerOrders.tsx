@@ -16,6 +16,7 @@ type BuyOrder = {
   status: string;
   paymentStatus?: string;
   backendOrderId?: string;
+  orderCode?: string;
   address: string;
   city: string;
   createdAt: string;
@@ -70,7 +71,7 @@ export function CustomerOrders({ masterView = false }: { masterView?: boolean })
           {orders.map((order) => (
             <tr key={order.id}>
               <td className="font-mono">
-                {order.backendOrderId || `#${order.id}`}
+                {order.orderCode || order.backendOrderId || `#${order.id}`}
               </td>
               {masterView ? (
                 <td>

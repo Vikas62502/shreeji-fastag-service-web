@@ -18,8 +18,7 @@ export function Footer() {
             <p className="text-lg font-semibold">{company.brandName}</p>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-6 text-white/80">
-            Create a customer ID, register a Bajaj FASTag, and check tag status
-            from one portal.
+            Create a Bajaj FASTag order and track it with the order code.
           </p>
         </div>
         <div>

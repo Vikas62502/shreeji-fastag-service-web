@@ -1,140 +1,142 @@
 import { NextResponse } from "next/server";
-import { createBuyOrder, listBuyOrders } from "@/lib/customers";
-import { isOrderVehicleClass } from "@/lib/fastag-order";
-import { getBajajTagCost, placeBajajTagOrder } from "@/lib/place-fastag-order";
-import { shreejiMaster } from "@/lib/master";
+import {
+  createDirectOrder,
+  listBuyOrders,
+  publicOrder,
+} from "@/lib/customers";
+import { orderAmount } from "@/lib/shop";
 import { getAppSession } from "@/lib/session";
+
+const PAN_PATTERN = /^[A-Z]{5}\d{4}[A-Z]$/;
+const MOBILE_PATTERN = /^[6-9]\d{9}$/;
+
+type PhotoInput = { dataBase64?: string; mimeType?: string } | null;
+
+function photoFromInput(photo: PhotoInput): { bytes: Buffer; extension: string } | null {
+  if (!photo?.dataBase64 || !photo.mimeType?.startsWith("image/")) return null;
+  const extension = photo.mimeType.includes("png")
+    ? "png"
+    : photo.mimeType.includes("webp")
+      ? "webp"
+      : "jpg";
+  const bytes = Buffer.from(photo.dataBase64, "base64");
+  if (bytes.length === 0 || bytes.length > 8 * 1024 * 1024) {
+    throw new Error("Upload a number-plate photo smaller than 8 MB.");
+  }
+  return { bytes, extension };
+}
 
 export async function GET() {
   const session = await getAppSession();
-  if (!session) {
-    return NextResponse.json({ message: "Sign in to view orders." }, { status: 401 });
+  if (!session || session.kind !== "master") {
+    return NextResponse.json({ message: "Sign in as the master account to view orders." }, { status: 401 });
   }
-  const orders =
-    session.kind === "customer"
-      ? await listBuyOrders({ customerId: session.user.id })
-      : await listBuyOrders();
+  const orders = await listBuyOrders();
   return NextResponse.json({ orders });
 }
 
 export async function POST(request: Request) {
-  const session = await getAppSession();
-  if (!session) {
-    return NextResponse.json(
-      { message: "Create an account and sign in to create a Bajaj FASTag order." },
-      { status: 401 },
-    );
-  }
-
   const body = (await request.json()) as {
-    vehicleClass?: string;
-    quantity?: number;
-    address?: string;
-    city?: string;
-    state?: string;
-    pincode?: string;
+    customerName?: string;
     mobile?: string;
-    alternateMobile?: string;
+    dob?: string;
+    pan?: string;
+    vehicleNumber?: string;
+    vehicleType?: string;
+    address?: string;
+    pincode?: string;
+    barcode?: string;
+    addHolder?: boolean;
+    deliveryOption?: string;
+    locationCode?: string;
+    latitude?: string;
+    longitude?: string;
+    paymentRef?: string;
     consent?: boolean;
+    carPhoto?: PhotoInput;
   };
 
   if (!body.consent) {
     return NextResponse.json(
       {
         message:
-          "You must agree to the Privacy Policy and Terms & Conditions before paying for a FASTag order.",
+          "You must agree to the Privacy Policy and Terms & Conditions before placing a FASTag order.",
       },
       { status: 400 },
     );
   }
 
-  const vehicleClass = body.vehicleClass?.trim() || "";
-  const quantity = Number(body.quantity);
-  const address =
-    body.address?.trim() ||
-    (session.kind === "customer" ? session.user.address : "");
-  const city =
-    body.city?.trim() || (session.kind === "customer" ? session.user.city : "");
-  const state =
-    body.state?.trim() || (session.kind === "customer" ? session.user.state : "");
-  const pincode =
-    body.pincode?.trim() ||
-    (session.kind === "customer" ? session.user.pincode : "");
-  const mobile =
-    body.mobile?.replace(/\D/g, "") ||
-    (session.kind === "customer"
-      ? session.user.mobile
-      : session.user.mobile_number || shreejiMaster.mobile);
-  const alternateMobile = body.alternateMobile?.replace(/\D/g, "") || mobile;
+  const customerName = body.customerName?.trim() || "";
+  const mobile = body.mobile?.replace(/\D/g, "") || "";
+  const dob = body.dob?.trim() || "";
+  const pan = body.pan?.trim().toUpperCase() || "";
+  const vehicleNumber = body.vehicleNumber?.trim().toUpperCase() || "";
+  const vehicleType = body.vehicleType === "commercial" ? "commercial" : "private";
+  const deliveryOption = body.deliveryOption === "takeaway" ? "takeaway" : "delivery";
+  const address = body.address?.trim() || "";
+  const pincode = body.pincode?.trim() || "";
+  const barcode = body.barcode?.trim() || "";
+  const addHolder = Boolean(body.addHolder);
+  const paymentRef = body.paymentRef?.trim() || "";
 
-  if (!isOrderVehicleClass(vehicleClass)) {
-    return NextResponse.json({ message: "Select a vehicle class." }, { status: 400 });
+  if (customerName.length < 2) {
+    return NextResponse.json({ message: "Enter the customer name." }, { status: 400 });
   }
-  if (!Number.isInteger(quantity) || quantity < 1) {
-    return NextResponse.json({ message: "Enter a quantity of at least 1." }, { status: 400 });
+  if (!MOBILE_PATTERN.test(mobile)) {
+    return NextResponse.json({ message: "Enter a valid 10-digit mobile number." }, { status: 400 });
   }
-  if (!address || !state || !pincode || !mobile) {
-    return NextResponse.json(
-      { message: "Delivery address, state, pincode, and mobile number are required." },
-      { status: 400 },
-    );
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) {
+    return NextResponse.json({ message: "Select the date of birth." }, { status: 400 });
   }
-  if (!/^\d{10}$/.test(mobile) || !/^\d{10}$/.test(alternateMobile) || !/^\d{6}$/.test(pincode)) {
-    return NextResponse.json(
-      { message: "Enter a valid mobile number and pincode." },
-      { status: 400 },
-    );
+  if (!PAN_PATTERN.test(pan)) {
+    return NextResponse.json({ message: "Enter a valid PAN number." }, { status: 400 });
   }
-
-  const unitCost = (await getBajajTagCost(vehicleClass)) ?? 0;
-  const amount = Number((unitCost * quantity).toFixed(2));
-  const deliveryAddress = [address, city].filter(Boolean).join(", ");
+  if (vehicleNumber.replace(/[\s-]/g, "").length < 6) {
+    return NextResponse.json({ message: "Enter the car number." }, { status: 400 });
+  }
+  if (deliveryOption === "delivery") {
+    if (address.length < 5) {
+      return NextResponse.json({ message: "Enter the delivery address." }, { status: 400 });
+    }
+    if (!/^\d{6}$/.test(pincode)) {
+      return NextResponse.json({ message: "Enter a 6-digit pincode." }, { status: 400 });
+    }
+  } else if (pincode && !/^\d{6}$/.test(pincode)) {
+    return NextResponse.json({ message: "Enter a 6-digit pincode." }, { status: 400 });
+  }
 
   try {
-    const placed = await placeBajajTagOrder({
-      vehicleClass,
-      quantity,
-      deliveryAddress: {
-        address: deliveryAddress,
-        state,
-        pincode,
-        phone: mobile,
-        alternateMobile,
-      },
-    });
-
-    const paymentRef = placed.transactionId || `PAY-${Date.now()}`;
-    const order = await createBuyOrder({
-      customerId: session.kind === "customer" ? session.user.id : null,
-      customerCode:
-        session.kind === "customer" ? session.user.customerCode : shreejiMaster.code,
-      name: session.user.name || shreejiMaster.name,
+    const order = await createDirectOrder({
+      name: customerName,
       mobile,
-      vehicleClass,
-      quantity,
-      unitCost,
-      amount,
-      address: deliveryAddress,
-      city,
-      state,
+      dob,
+      pan,
+      vehicleNumber,
+      vehicleType,
+      address,
       pincode,
+      barcode,
+      holderAdded: addHolder,
+      deliveryOption,
+      locationCode: body.locationCode?.trim() || "",
+      latitude: body.latitude?.trim() || "",
+      longitude: body.longitude?.trim() || "",
       paymentRef,
-      backendOrderId: placed.orderId,
+      amount: orderAmount(addHolder),
+      carPhoto: photoFromInput(body.carPhoto ?? null),
     });
 
     return NextResponse.json({
-      message: "Bajaj FASTag order paid and placed.",
-      order,
+      message: "Bajaj FASTag order received.",
+      order: publicOrder(order),
     });
   } catch (error) {
     return NextResponse.json(
       {
         message:
-          error instanceof Error
-            ? error.message
-            : "Could not place the Bajaj FASTag order.",
+          error instanceof Error ? error.message : "Could not place the FASTag order.",
       },
-      { status: 502 },
+      { status: 400 },
     );
   }
 }

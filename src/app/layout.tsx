@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: `%s | ${company.brandName}`,
   },
   description:
-    "Create a Shreeji FASTag Service account, register a Bajaj FASTag, and track status.",
+    "Create a Bajaj FASTag order and track it with the order code. No customer ID is required.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

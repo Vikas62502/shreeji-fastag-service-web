@@ -6,7 +6,7 @@ import { company } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Shreeji FASTag Service to register a Bajaj FASTag.",
+  description: "Staff sign in for Shreeji FASTag Service orders, wallet, and registrations.",
 };
 
 export default function LoginPage() {
@@ -14,12 +14,11 @@ export default function LoginPage() {
     <main className="sj-page max-w-xl">
       <h1 className="sj-h1">Sign in to {company.brandName}</h1>
       <p className="sj-lead">
-        Sign in with the email or mobile number used to create your customer ID.
-        Privacy Policy and Terms consent is required. New customer?{" "}
-        <Link href="/signup" className="sj-link underline">
-          Create an account
-        </Link>
-        .
+        Staff sign in for the master account. Customers can{" "}
+        <Link href="/buy" className="sj-link underline">
+          create an order
+        </Link>{" "}
+        without a customer ID. Privacy Policy and Terms consent is required.
       </p>
       <div className="mt-8">
         <Suspense fallback={<p className="text-sm text-[var(--sj-muted)]">Loading sign in...</p>}>

@@ -47,11 +47,8 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
   if (!user) {
     return (
       <div className={wrap}>
-        <Link href="/signup" className={item}>
-          Create account
-        </Link>
         <Link href="/login" className={primary}>
-          Sign in
+          Staff sign in
         </Link>
       </div>
     );

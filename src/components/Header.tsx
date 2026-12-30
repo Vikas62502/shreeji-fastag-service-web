@@ -9,9 +9,9 @@ import { company } from "@/lib/company";
 
 const navItems = [
   { href: "/", label: "Home" },
-  { href: "/bajaj/registration", label: "Register tag" },
+  { href: "/buy", label: "Create order" },
+  { href: "/orders", label: "Track order" },
   { href: "/tag-status", label: "Tag status" },
-  { href: "/orders", label: "My registrations" },
 ];
 
 const legalItems = [
@@ -102,7 +102,7 @@ export function Header() {
           <div className="mb-4 rounded-2xl bg-gradient-to-r from-[#2D1B69] via-[#3B2F7E] to-[#0D9488] px-4 py-3">
             <p className="text-sm font-semibold">{company.brandName}</p>
             <p className="text-xs text-white/80">
-              Create an ID, register a Bajaj tag, and check status.
+              Create a Bajaj FASTag order and track it with the order code.
             </p>
           </div>
           <nav aria-label="Mobile" className="flex flex-col gap-2">
