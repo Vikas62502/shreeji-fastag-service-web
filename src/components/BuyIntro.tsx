@@ -9,7 +9,7 @@ export function BuyIntro() {
     <main className="sj-page max-w-3xl">
       <h1 className="sj-h1">{t("buyTitle")}</h1>
       <p className="sj-lead">{t("buyLead")}</p>
-      <div className="mt-8">
+      <div className="mt-5 sm:mt-8">
         <DirectOrderForm />
       </div>
     </main>

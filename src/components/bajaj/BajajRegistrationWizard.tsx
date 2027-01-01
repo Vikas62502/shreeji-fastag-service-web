@@ -236,7 +236,7 @@ export function BajajRegistrationWizard() {
         body: JSON.stringify({
           requestId: "",
           channel: "",
-          agentId: shreejiMaster.id,
+          agentId: user?.id || shreejiMaster.id,
           vehicleNo: isChassis === 0 ? vehicleNo.trim().toUpperCase() : "",
           chassisNo: isChassis === 1 ? chassisNo.trim().toUpperCase() : "",
           engineNo: engineNo.trim().toUpperCase(),
@@ -474,9 +474,9 @@ export function BajajRegistrationWizard() {
         body: JSON.stringify({
           regDetails: { sessionId },
           isWithRSA: false,
-          agentId: shreejiMaster.id,
+          agentId: user?.id || shreejiMaster.id,
           masterId: shreejiMaster.id,
-          agentName: shreejiMaster.name,
+          agentName: user?.name || shreejiMaster.name,
           vrnDetails: {
             vrn: (isChassis === 0 ? vehicleNo : vehicleNo || "").toUpperCase(),
             chassis: chassis.toUpperCase(),
@@ -510,7 +510,7 @@ export function BajajRegistrationWizard() {
           fasTagDetails: {
             serialNo: tagSerialNo,
             tid: "",
-            udf1: isChassis === 1 ? "2" : String(shreejiMaster.id),
+            udf1: isChassis === 1 ? "2" : String(user?.id || shreejiMaster.id),
             udf2: "",
             udf3: "",
             udf4: "",
@@ -528,11 +528,11 @@ export function BajajRegistrationWizard() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="sj-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-3">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="sj-card p-3 sm:p-5">
+        <div className="-mx-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-1">
           {VISIBLE_STEPS.map((id, index) => (
-            <div key={id} className="flex items-center gap-2">
+            <div key={id} className="flex shrink-0 items-center gap-2">
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm ${
                   index <= progressIndex
@@ -542,7 +542,7 @@ export function BajajRegistrationWizard() {
               >
                 {index + 1}
               </div>
-              <span className={`text-sm ${index === progressIndex ? "font-semibold text-[var(--sj-text)]" : "text-[var(--sj-muted)]"}`}>
+              <span className={`text-sm ${index === progressIndex ? "font-semibold text-[var(--sj-text)]" : "hidden text-[var(--sj-muted)] sm:inline"}`}>
                 {STEP_LABELS[id]}
               </span>
             </div>
@@ -575,10 +575,10 @@ export function BajajRegistrationWizard() {
             <div>
               <p className="text-sm font-medium">Register By</p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <button type="button" onClick={() => setIsChassis(0)} className={`flex-1 rounded-full px-3 py-2 text-sm ${isChassis === 0 ? "bg-gradient-to-r from-[#3B2F7E] to-[#14B8A6] text-white" : "border border-[var(--sj-border)]"}`}>
+                <button type="button" onClick={() => setIsChassis(0)} className={`min-h-11 flex-1 rounded-full px-3 py-2 text-sm ${isChassis === 0 ? "bg-gradient-to-r from-[#3B2F7E] to-[#14B8A6] text-white" : "border border-[var(--sj-border)]"}`}>
                   Vehicle Number
                 </button>
-                <button type="button" onClick={() => setIsChassis(1)} className={`flex-1 rounded-full px-3 py-2 text-sm ${isChassis === 1 ? "bg-gradient-to-r from-[#3B2F7E] to-[#14B8A6] text-white" : "border border-[var(--sj-border)]"}`}>
+                <button type="button" onClick={() => setIsChassis(1)} className={`min-h-11 flex-1 rounded-full px-3 py-2 text-sm ${isChassis === 1 ? "bg-gradient-to-r from-[#3B2F7E] to-[#14B8A6] text-white" : "border border-[var(--sj-border)]"}`}>
                   Chassis Number
                 </button>
               </div>
@@ -625,13 +625,13 @@ export function BajajRegistrationWizard() {
             </label>
             <label className="text-sm font-medium">
               Tag Serial (last 7 digits)
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="text-sm text-[var(--sj-muted)]">{TAG_PREFIX}-{agentCode || "XXX"}-</span>
-                <input className={fieldClass.replace("mt-2 ", "")} value={tagSerialSuffix} maxLength={7} onChange={(e) => setTagSerialSuffix(e.target.value.replace(/\D/g, "").slice(0, 7))} />
+                <input className={`${fieldClass.replace("mt-2 ", "")} min-w-0 flex-1`} value={tagSerialSuffix} maxLength={7} onChange={(e) => setTagSerialSuffix(e.target.value.replace(/\D/g, "").slice(0, 7))} />
               </div>
             </label>
             <div className="md:col-span-2 flex justify-end">
-              <button type="submit" disabled={busy} className="sj-btn">
+              <button type="submit" disabled={busy} className="sj-btn w-full sm:w-auto">
                 {busy ? "Sending OTP..." : "Send OTP"}
               </button>
             </div>
@@ -646,9 +646,9 @@ export function BajajRegistrationWizard() {
               6-digit OTP
               <input className={`${fieldClass} text-center tracking-widest`} value={otp} maxLength={6} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
             </label>
-            <div className="flex justify-between">
-              <button type="button" onClick={() => setStep("mobile")} className="sj-btn-ghost">Back</button>
-              <button type="submit" disabled={busy} className="sj-btn">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+              <button type="button" onClick={() => setStep("mobile")} className="sj-btn-ghost w-full sm:w-auto">Back</button>
+              <button type="submit" disabled={busy} className="sj-btn w-full sm:w-auto">
                 {busy ? "Verifying..." : "Verify OTP"}
               </button>
             </div>
@@ -665,9 +665,9 @@ export function BajajRegistrationWizard() {
               Tag Serial Number
               <input className={`${fieldClass} uppercase`} value={tagSerialNo} onChange={(e) => setTagSerialNo(e.target.value.toUpperCase())} />
             </label>
-            <div className="flex justify-between">
-              <button type="button" onClick={() => setStep("otp")} className="sj-btn-ghost">Back</button>
-              <button type="submit" className="sj-btn">Continue</button>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+              <button type="button" onClick={() => setStep("otp")} className="sj-btn-ghost w-full sm:w-auto">Back</button>
+              <button type="submit" className="sj-btn w-full sm:w-auto">Continue</button>
             </div>
           </form>
         ) : null}
@@ -692,9 +692,9 @@ export function BajajRegistrationWizard() {
             {needsExpiry ? (
               <label className="text-sm font-medium">Expiry Date (DD-MM-YYYY)<input className={fieldClass} value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} /></label>
             ) : null}
-            <div className="md:col-span-2 flex justify-between">
-              <button type="button" onClick={() => setStep("otp")} className="sj-btn-ghost">Back</button>
-              <button type="submit" disabled={busy} className="sj-btn">
+            <div className="md:col-span-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+              <button type="button" onClick={() => setStep("otp")} className="sj-btn-ghost w-full sm:w-auto">Back</button>
+              <button type="submit" disabled={busy} className="sj-btn w-full sm:w-auto">
                 {busy ? "Creating wallet..." : "Create Wallet"}
               </button>
             </div>
@@ -719,9 +719,9 @@ export function BajajRegistrationWizard() {
                 </label>
               ))}
             </div>
-            <div className="flex justify-between">
-              <button type="button" onClick={() => setStep(cust.walletStatus === "Active" ? "otp" : "customerReg")} className="sj-btn-ghost">Back</button>
-              <button type="submit" disabled={busy} className="sj-btn">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+              <button type="button" onClick={() => setStep(cust.walletStatus === "Active" ? "otp" : "customerReg")} className="sj-btn-ghost w-full sm:w-auto">Back</button>
+              <button type="submit" disabled={busy} className="sj-btn w-full sm:w-auto">
                 {busy ? "Uploading..." : "Upload & Continue"}
               </button>
             </div>
@@ -775,9 +775,9 @@ export function BajajRegistrationWizard() {
             <label className="text-sm font-medium">Fuel / Descriptor<input className={fieldClass} value={fuel} onChange={(e) => setFuel(e.target.value)} /></label>
             <label className="text-sm font-medium">State of Registration<input className={fieldClass} value={stateOfReg} onChange={(e) => setStateOfReg(e.target.value)} /></label>
             <label className="text-sm font-medium">Customer<input className={fieldClass} value={`${cust.name || firstName} / ${mobileNo}`} readOnly /></label>
-            <div className="md:col-span-2 flex justify-between">
-              <button type="button" onClick={() => setStep("imageGallery")} className="sj-btn-ghost">Back to Gallery</button>
-              <button type="submit" disabled={busy} className="sj-btn">
+            <div className="md:col-span-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+              <button type="button" onClick={() => setStep("imageGallery")} className="sj-btn-ghost w-full sm:w-auto">Back to Gallery</button>
+              <button type="submit" disabled={busy} className="sj-btn w-full sm:w-auto">
                 {busy ? "Registering..." : "Register FASTag"}
               </button>
             </div>

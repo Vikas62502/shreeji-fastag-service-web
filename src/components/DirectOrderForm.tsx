@@ -151,7 +151,7 @@ export function DirectOrderForm() {
       `Namaste, my Bajaj FASTag order is placed.\nOrder Code: ${doneCode}\nName: ${customerName}\nCar: ${vehicleNumber.toUpperCase()}\nAmount: ₹${total}`,
     );
     return (
-      <div className="sj-card space-y-4 p-5 sm:p-6">
+      <div className="sj-card space-y-4 p-4 sm:p-6">
         <p className="sj-alert-success">{t("orderReceived")}</p>
         <p className="text-sm text-[var(--sj-muted)]">
           {t("orderCodeKeep", { code: doneCode })}
@@ -162,11 +162,11 @@ export function DirectOrderForm() {
             href={`https://wa.me/91${shop.contact}?text=${wa}`}
             target="_blank"
             rel="noreferrer"
-            className="sj-btn"
+            className="sj-btn w-full sm:w-auto"
           >
             {t("confirmWhatsapp")}
           </a>
-          <Link href="/orders" className="sj-btn-ghost">
+          <Link href="/orders" className="sj-btn-ghost w-full sm:w-auto">
             {t("trackOrder")}
           </Link>
         </div>
@@ -176,7 +176,7 @@ export function DirectOrderForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <section className="sj-card space-y-4 p-5 sm:p-6">
+      <section className="sj-card space-y-4 p-4 sm:p-6">
         <h2 className="sj-h2">{t("customerDetails")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="sj-label">
@@ -199,9 +199,9 @@ export function DirectOrderForm() {
         <p className="text-sm text-[var(--sj-muted)]">{t("kycNote")}</p>
       </section>
 
-      <section className="sj-card space-y-4 p-5 sm:p-6">
+      <section className="sj-card space-y-4 p-4 sm:p-6">
         <h2 className="sj-h2">{t("carDetails")}</h2>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
           {(["delivery", "takeaway"] as const).map((option) => (
             <button
               key={option}
@@ -268,29 +268,29 @@ export function DirectOrderForm() {
         </figure>
       </section>
 
-      <section className="sj-card space-y-4 p-5 sm:p-6">
+      <section className="sj-card space-y-4 p-4 sm:p-6">
         <h2 className="sj-h2">{t("cartBill")}</h2>
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--sj-alt)] p-4">
-          <div className="flex items-center gap-3">
-            <Image src="/shop/bajaj-fastag.jpg" alt={t("fastag")} width={80} height={56} className="h-14 w-20 rounded-lg object-cover" />
-            <div>
+        <div className="flex flex-col gap-3 rounded-2xl bg-[var(--sj-alt)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <Image src="/shop/bajaj-fastag.jpg" alt={t("fastag")} width={80} height={56} className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+            <div className="min-w-0">
               <p className="font-semibold">{t("fastag")}</p>
               <p className="text-sm text-[var(--sj-muted)]">{t("privateCommercial")}</p>
             </div>
           </div>
           <p className="text-lg font-bold">₹{shop.fastagPrice}</p>
         </div>
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--sj-alt)] p-4">
-          <div className="flex items-center gap-3">
-            <Image src="/shop/fastag-holder.jpg" alt={t("holder")} width={80} height={56} className="h-14 w-20 rounded-lg object-cover" />
-            <div>
+        <div className="flex flex-col gap-3 rounded-2xl bg-[var(--sj-alt)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <Image src="/shop/fastag-holder.jpg" alt={t("holder")} width={80} height={56} className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+            <div className="min-w-0">
               <p className="font-semibold">{t("holder")}</p>
               <p className="text-sm text-[var(--sj-muted)]">{t("holderNote")}</p>
             </div>
           </div>
-          <div className="text-right">
+          <div className="flex items-center justify-between gap-3 sm:block sm:text-right">
             <p className="text-lg font-bold">₹{shop.holderPrice}</p>
-            <button type="button" className="sj-btn-ghost mt-2" onClick={() => setAddHolder((value) => !value)}>
+            <button type="button" className="sj-btn-ghost w-full sm:mt-2 sm:w-auto" onClick={() => setAddHolder((value) => !value)}>
               {addHolder ? t("removeFromCart") : t("addToCart")}
             </button>
           </div>
@@ -301,7 +301,7 @@ export function DirectOrderForm() {
             <p className="mt-1 text-sm text-[var(--sj-muted)]">{t("deliveryNote")}</p>
             <button
               type="button"
-              className="sj-btn-ghost mt-3"
+              className="sj-btn-ghost mt-3 w-full sm:w-auto"
               onClick={() => {
                 if (!navigator.geolocation) {
                   setError(t("locationFail"));
@@ -336,11 +336,11 @@ export function DirectOrderForm() {
         </dl>
       </section>
 
-      <section className="sj-card space-y-4 p-5 sm:p-6">
+      <section className="sj-card space-y-4 p-4 sm:p-6">
         <h2 className="sj-h2">{t("placeOrder")}</h2>
         <p className="text-sm text-[var(--sj-muted)]">{t("placeOrderNote")}</p>
         <label className="flex items-start gap-3 text-sm leading-6">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4" />
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5" />
           <span>
             {t("agreePrefix")}{" "}
             <Link href="/privacy-policy" className="sj-link underline">{t("privacyPolicy")}</Link>

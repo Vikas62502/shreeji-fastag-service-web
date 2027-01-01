@@ -13,7 +13,7 @@ import {
   readCustomerSession,
   type PublicCustomer,
 } from "@/lib/customers";
-import { isShreejiMaster } from "@/lib/master";
+import { isShreejiStaff } from "@/lib/master";
 
 export const CUSTOMER_COOKIE = "shreeji_customer";
 
@@ -67,7 +67,7 @@ export async function getAppSession(): Promise<AppSession | null> {
   const token = await getSessionToken();
   const master = await getSessionUser();
   const refreshToken = await getRefreshToken();
-  if (isShreejiMaster(master) && master && (token || refreshToken)) {
+  if (isShreejiStaff(master) && master && (token || refreshToken)) {
     return { kind: "master", user: master, token: token || "" };
   }
 
@@ -86,7 +86,8 @@ export function sessionPublicUser(session: AppSession) {
       name: session.user.name,
       email_id: session.user.email_id,
       mobile_number: session.user.mobile_number,
-      role: "master" as const,
+      role: session.user.role || "master",
+      master_id: session.user.master_id ?? null,
     };
   }
   return {

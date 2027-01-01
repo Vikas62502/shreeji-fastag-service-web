@@ -22,28 +22,8 @@ export function HomeView() {
   return (
     <main className="sj-page">
       <section className="sj-hero">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <span className="sj-pill">Bajaj FASTag · ₹{shop.fastagPrice}</span>
-            <h1 className="mt-4 text-[28px] font-bold tracking-tight text-white sm:text-[34px]">
-              {company.brandName}
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/90 sm:text-base">
-              {t("homeLead")}
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link href="/buy" className="sj-btn">
-                {t("createOrder")}
-              </Link>
-              <Link href="/orders" className="sj-btn-ghost border-white/40 bg-white/15 text-white">
-                {t("trackOrder")}
-              </Link>
-              <Link href="/tag-status" className="sj-btn-ghost border-white/40 bg-white/15 text-white">
-                {t("checkTagStatus")}
-              </Link>
-            </div>
-          </div>
-          <div className="mx-auto w-40 shrink-0 rounded-[24px] bg-white p-3 shadow-lg sm:w-48">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <div className="mx-auto w-24 shrink-0 rounded-[20px] bg-white p-2 shadow-lg sm:w-36 lg:order-2 lg:w-48 lg:p-3">
             <Image
               src="/shreeji-logo.png"
               alt={company.brandName}
@@ -53,12 +33,32 @@ export function HomeView() {
               priority
             />
           </div>
+          <div className="max-w-2xl lg:order-1">
+            <span className="sj-pill">Bajaj FASTag · ₹{shop.fastagPrice}</span>
+            <h1 className="mt-3 text-[24px] font-bold tracking-tight text-white sm:mt-4 sm:text-[34px]">
+              {company.brandName}
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/90 sm:mt-3 sm:text-base sm:leading-7">
+              {t("homeLead")}
+            </p>
+            <div className="mt-4 grid gap-2.5 sm:mt-6 sm:flex sm:flex-row sm:gap-3">
+              <Link href="/buy" className="sj-btn w-full sm:w-auto">
+                {t("createOrder")}
+              </Link>
+              <Link href="/orders" className="sj-btn-ghost w-full border-white/40 bg-white/15 text-white sm:w-auto">
+                {t("trackOrder")}
+              </Link>
+              <Link href="/tag-status" className="sj-btn-ghost w-full border-white/40 bg-white/15 text-white sm:w-auto">
+                {t("checkTagStatus")}
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="mt-10">
+      <section className="mt-6 sm:mt-10">
         <h2 className="sj-h2">{t("whatCustomersCanDo")}</h2>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4">
           {services.map((service) => (
             <li key={service.href}>
               <Link href={service.href} className="sj-service-card">
@@ -72,9 +72,9 @@ export function HomeView() {
         </ul>
       </section>
 
-      <section className="mt-10">
+      <section className="mt-6 sm:mt-10">
         <h2 className="sj-h2">{t("forAgents")}</h2>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4">
           {agentServices.map((service) => (
             <li key={service.href}>
               <Link href={service.href} className="sj-service-card">

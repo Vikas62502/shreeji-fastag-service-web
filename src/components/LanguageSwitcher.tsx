@@ -16,7 +16,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         className={
           compact
             ? "w-full rounded-2xl border border-white/30 bg-white/15 px-3 py-2 text-sm font-medium text-white"
-            : "max-w-[9.5rem] rounded-full border border-[var(--sj-border)] bg-white px-3 py-2 text-sm font-medium text-[var(--sj-text)]"
+            : "h-11 max-w-[5.8rem] rounded-full border border-[var(--sj-border)] bg-white px-2 text-sm font-medium text-[var(--sj-text)] sm:h-auto sm:max-w-[9.5rem] sm:px-3 sm:py-2"
         }
       >
         {LANGUAGES.map((language) => (

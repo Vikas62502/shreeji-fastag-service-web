@@ -66,7 +66,7 @@ export function TagStatusCheck() {
   const ok = Boolean(result?.success);
 
   return (
-    <section className="sj-card p-5 sm:p-6">
+    <section className="sj-card p-4 sm:p-6">
       <h1 className="sj-h1">{t("tagTitle")}</h1>
       <p className="sj-lead">{t("tagLead")}</p>
       <form onSubmit={checkTagStatus} className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -93,7 +93,7 @@ export function TagStatusCheck() {
         <button
           type="submit"
           disabled={loading || !serialNo.trim() || !vrn.trim()}
-          className="sj-btn sm:min-w-44"
+          className="sj-btn w-full sm:min-w-44 sm:w-auto"
         >
           {loading ? t("checking") : t("checkTagStatusBtn")}
         </button>

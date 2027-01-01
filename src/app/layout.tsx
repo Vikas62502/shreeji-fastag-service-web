@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { MobileTabBar } from "@/components/MobileTabBar";
 import { PwaRegister } from "@/components/PwaRegister";
 import { SkipLink } from "@/components/SkipLink";
 import { company } from "@/lib/company";
@@ -45,15 +46,16 @@ export const viewport: Viewport = {
   themeColor: "#3B2F7E",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} min-h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[var(--sj-bg)] text-[var(--sj-text)]">
+      <body className="flex min-h-dvh flex-col bg-[var(--sj-bg)] text-[var(--sj-text)]">
         <LanguageProvider>
           <SkipLink />
           <Header />
@@ -61,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </div>
           <Footer />
+          <MobileTabBar />
           <PwaRegister />
           <InstallAppBanner />
         </LanguageProvider>

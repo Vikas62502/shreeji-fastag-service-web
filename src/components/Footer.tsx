@@ -14,7 +14,7 @@ export function Footer() {
 
   return (
     <footer className="mt-auto bg-gradient-to-br from-[#241552] via-[#3B2F7E] to-[#146B80] text-white">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-7 sm:gap-8 sm:px-6 sm:py-10 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-3">
             <Image
@@ -22,9 +22,9 @@ export function Footer() {
               alt=""
               width={52}
               height={52}
-              className="h-12 w-12 rounded-2xl bg-white object-contain p-1"
+              className="h-12 w-12 shrink-0 rounded-2xl bg-white object-contain p-1"
             />
-            <p className="text-lg font-semibold">{company.brandName}</p>
+            <p className="text-lg font-semibold leading-tight">{company.brandName}</p>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-6 text-white/80">{t("footerLead")}</p>
         </div>
@@ -50,7 +50,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wide">{t("contact")}</h2>
-          <ul className="mt-3 space-y-2 text-sm text-white/85">
+          <ul className="mt-3 space-y-2 break-words text-sm text-white/85">
             <li>{contactValue(company.privacyEmail, "privacyEmail")}</li>
             <li>{contactValue(company.phone, "phone")}</li>
             <li>{contactValue(company.address, "address")}</li>

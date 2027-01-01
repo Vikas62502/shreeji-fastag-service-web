@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <main className="sj-page">
-      <article className="legal-document sj-card px-5 py-8 sm:px-10 sm:py-12">
+      <article className="legal-document sj-card px-4 py-6 sm:px-10 sm:py-12">
         <p className="text-sm font-medium uppercase tracking-wide text-[var(--sj-accent-teal)]">
           {company.brandName}
         </p>
@@ -30,7 +30,7 @@ export default function TermsPage() {
 
         <nav
           aria-labelledby="terms-toc-heading"
-          className="mt-8 rounded-[18px] border border-[var(--sj-border)] bg-[var(--sj-alt)] p-5"
+          className="mt-8 rounded-[18px] border border-[var(--sj-border)] bg-[var(--sj-alt)] p-4 sm:p-5"
         >
           <LegalTocHeading id="terms-toc-heading" />
           <ol dir="ltr" className="mt-4 list-decimal space-y-2 pl-5 text-sm text-[var(--sj-primary)]">

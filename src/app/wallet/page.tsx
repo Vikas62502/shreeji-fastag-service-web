@@ -16,7 +16,7 @@ export default function WalletPage() {
         Balance and transactions for {shreejiMaster.name} ({shreejiMaster.code}).
         FASTag registration uses this master wallet.
       </p>
-      <div className="mt-8">
+      <div className="mt-5 sm:mt-8">
         <RequireMaster>
           <WalletPanel />
         </RequireMaster>

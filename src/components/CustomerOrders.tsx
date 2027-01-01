@@ -55,7 +55,37 @@ export function CustomerOrders({ masterView = false }: { masterView?: boolean })
   }
 
   return (
-    <div className="sj-table-wrap">
+    <>
+    <div className="space-y-3 md:hidden">
+      {orders.map((order) => (
+        <article key={order.id} className="sj-mobile-card">
+          <p className="font-mono text-sm font-semibold">
+            {order.orderCode || order.backendOrderId || `#${order.id}`}
+          </p>
+          {masterView ? (
+            <p className="mt-1 text-sm text-[var(--sj-muted)]">
+              {order.customerCode} · {order.name}
+            </p>
+          ) : null}
+          <p className="mt-2 text-sm">
+            {vehicleClassLabel(order.vehicleClass)} · {t("qty")} {order.quantity || 1}
+            {order.vehicleNo ? ` · ${order.vehicleNo}` : ""}
+          </p>
+          <p className="mt-1 text-sm text-[var(--sj-muted)]">
+            {order.address}
+            {order.city ? `, ${order.city}` : ""}
+          </p>
+          <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+            <span className="font-semibold">₹{Number(order.amount || 0).toFixed(2)}</span>
+            <span className="capitalize">{order.paymentStatus || order.status}</span>
+          </div>
+          <p className="mt-2 text-xs text-[var(--sj-muted)]">
+            {new Date(order.createdAt).toLocaleString()}
+          </p>
+        </article>
+      ))}
+    </div>
+    <div className="sj-table-wrap hidden md:block">
       <table className="sj-table">
         <thead>
           <tr>
@@ -97,5 +127,6 @@ export function CustomerOrders({ masterView = false }: { masterView?: boolean })
         </tbody>
       </table>
     </div>
+    </>
   );
 }

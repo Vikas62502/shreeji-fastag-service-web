@@ -14,5 +14,7 @@ export function loginPath(nextPath?: string): string {
 }
 
 export function homePathForRole(role?: string): string {
-  return role === "master" ? "/bajaj/registration" : "/buy";
+  return role === "master" || role === "agent" || role === "sub-master"
+    ? "/bajaj/registration"
+    : "/buy";
 }

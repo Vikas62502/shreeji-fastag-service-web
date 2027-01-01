@@ -34,14 +34,19 @@ export function WalletPanel() {
   useEffect(() => {
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    Promise.all([
-      apiFetch<{ wallet?: WalletInfo }>(
-        `/wallet/agent/walletBalance/${shreejiMaster.id}`,
-      ),
-      apiFetch<{ transactions?: TransactionRow[] }>(
-        `/wallet/transactions/agent/${shreejiMaster.id}?startDate=2020-01-01&endDate=${today}`,
-      ),
-    ])
+    fetch("/api/auth/me", { credentials: "include" })
+      .then(async (response) => {
+        const session = (await response.json()) as { user?: { id?: number } | null };
+        const staffId = session.user?.id || shreejiMaster.id;
+        return Promise.all([
+          apiFetch<{ wallet?: WalletInfo }>(
+            `/wallet/agent/walletBalance/${staffId}`,
+          ),
+          apiFetch<{ transactions?: TransactionRow[] }>(
+            `/wallet/transactions/agent/${staffId}?startDate=2020-01-01&endDate=${today}`,
+          ),
+        ]);
+      })
       .then(([walletRes, txnRes]) => {
         setBalance(formatAmount(walletRes.wallet?.balance));
         setRows([...(txnRes.transactions || [])].reverse());
@@ -66,7 +71,7 @@ export function WalletPanel() {
           <p className="mt-3 text-sm text-white/85">
             Master {shreejiMaster.code} · {shreejiMaster.name}
           </p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-white">
+          <p className="mt-2 text-[28px] font-bold tracking-tight text-white sm:text-3xl">
             {balance}
           </p>
           <p className="mt-2 text-sm text-white/85">
@@ -80,7 +85,25 @@ export function WalletPanel() {
           No wallet transactions found for this master yet.
         </p>
       ) : (
-        <div className="sj-table-wrap">
+        <>
+        <div className="space-y-3 md:hidden">
+          {rows.map((row, index) => (
+            <article key={row.transactionId ?? row.id ?? index} className="sj-mobile-card">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-sm font-semibold capitalize">{row.type || "—"}</p>
+                <p className="text-sm font-semibold">{formatAmount(row.amount)}</p>
+              </div>
+              <p className="mt-2 text-sm text-[var(--sj-muted)]">{row.reason || "—"}</p>
+              <p className="mt-2 text-xs text-[var(--sj-muted)]">
+                {row.createdAt ? new Date(row.createdAt).toLocaleString() : "—"}
+              </p>
+              <p className="mt-1 text-xs text-[var(--sj-muted)]">
+                {row.closingBalance == null ? "—" : formatAmount(row.closingBalance)}
+              </p>
+            </article>
+          ))}
+        </div>
+        <div className="sj-table-wrap hidden md:block">
           <table className="sj-table">
             <thead>
               <tr>
@@ -110,6 +133,7 @@ export function WalletPanel() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

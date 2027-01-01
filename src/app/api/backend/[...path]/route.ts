@@ -7,7 +7,7 @@ import {
   cookieOptions,
   getSessionUser,
 } from "@/lib/backend";
-import { isShreejiMaster, shreejiMaster } from "@/lib/master";
+import { isShreejiStaff, shreejiMaster } from "@/lib/master";
 import { getMasterBackendToken } from "@/lib/master-token";
 import { getAppSession, isJwtExpired } from "@/lib/session";
 
@@ -36,16 +36,16 @@ async function refreshAccessToken(): Promise<{
   return { token, refreshToken: data.refreshToken };
 }
 
-function rewriteMasterPath(path: string[]): string[] {
+function rewriteMasterPath(path: string[], staffId: number): string[] {
   const joined = path.join("/");
   if (/^reports\/reports\/agent\/\d+$/.test(joined)) {
-    return ["reports", "reports", "agent", String(shreejiMaster.id)];
+    return ["reports", "reports", "agent", String(staffId)];
   }
   if (/^wallet\/agent\/walletBalance\/\d+$/.test(joined)) {
-    return ["wallet", "agent", "walletBalance", String(shreejiMaster.id)];
+    return ["wallet", "agent", "walletBalance", String(staffId)];
   }
   if (/^wallet\/transactions\/agent\/\d+$/.test(joined)) {
-    return ["wallet", "transactions", "agent", String(shreejiMaster.id)];
+    return ["wallet", "transactions", "agent", String(staffId)];
   }
   if (/^wallet\/transactions\/master-get\/\d+$/.test(joined)) {
     return ["wallet", "transactions", "master-get", String(shreejiMaster.id)];
@@ -57,6 +57,8 @@ function rewriteMasterBody(
   path: string[],
   body: ArrayBuffer | undefined,
   contentType: string | null,
+  staffId: number,
+  staffName?: string,
 ): ArrayBuffer | string | undefined {
   if (!body || body.byteLength === 0) return body;
   if (!contentType?.includes("application/json")) return body;
@@ -68,9 +70,9 @@ function rewriteMasterBody(
     >;
     const joined = path.join("/");
     if (joined.startsWith("bajaj/")) {
-      parsed.agentId = shreejiMaster.id;
+      parsed.agentId = staffId;
       parsed.masterId = shreejiMaster.id;
-      if ("agentName" in parsed) parsed.agentName = shreejiMaster.name;
+      if ("agentName" in parsed) parsed.agentName = staffName || shreejiMaster.name;
     }
     if (joined === "reports/reports") {
       parsed.masterId = shreejiMaster.id;
@@ -115,7 +117,7 @@ async function proxy(request: NextRequest, path: string[]) {
     token = masterToken;
   } else {
     const user = await getSessionUser();
-    if (!isShreejiMaster(user)) {
+    if (!isShreejiStaff(user)) {
       return NextResponse.json(
         { message: "Sign in to continue." },
         { status: 401 },
@@ -141,7 +143,11 @@ async function proxy(request: NextRequest, path: string[]) {
     );
   }
 
-  const scopedPath = rewriteMasterPath(path);
+  const staffId =
+    session.kind === "master" ? session.user.id : shreejiMaster.id;
+  const staffName =
+    session.kind === "master" ? session.user.name : shreejiMaster.name;
+  const scopedPath = rewriteMasterPath(path, staffId);
   const search = request.nextUrl.search;
   const target = `${backendApiUrl(`/${scopedPath.join("/")}`)}${search}`;
 
@@ -155,7 +161,13 @@ async function proxy(request: NextRequest, path: string[]) {
     request.method === "GET" || request.method === "HEAD"
       ? undefined
       : await request.arrayBuffer();
-  const body = rewriteMasterBody(scopedPath, rawBody, contentType);
+  const body = rewriteMasterBody(
+    scopedPath,
+    rawBody,
+    contentType,
+    staffId,
+    staffName,
+  );
 
   const send = (accessToken?: string) => {
     const nextHeaders = new Headers(headers);

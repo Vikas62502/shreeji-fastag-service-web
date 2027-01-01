@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { isStaffRole } from "@/lib/master";
 
 type SessionUser = {
   id: number;
@@ -58,7 +59,7 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
 
   return (
     <div className={wrap}>
-      {user.role === "master" ? (
+      {isStaffRole(user.role) ? (
         <>
           <Link href="/bajaj/registration" className={item}>
             {t("registerTag")}

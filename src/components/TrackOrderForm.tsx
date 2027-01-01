@@ -50,7 +50,7 @@ export function TrackOrderForm() {
   }
 
   return (
-    <div className="sj-card p-5 sm:p-6">
+    <div className="sj-card p-4 sm:p-6">
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <label className="sj-label">
           {t("orderCode")}
@@ -60,7 +60,7 @@ export function TrackOrderForm() {
           {t("mobileNumber")}
           <input className="sj-input mt-2" inputMode="numeric" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value)} />
         </label>
-        <button type="submit" disabled={loading} className="sj-btn sm:col-span-2">
+        <button type="submit" disabled={loading} className="sj-btn w-full sm:col-span-2">
           {loading ? t("checking") : t("checkStatus")}
         </button>
       </form>

@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 import { loginPath } from "@/lib/auth-redirect";
+import { isStaffRole } from "@/lib/master";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
         const data = (await response.json()) as {
           user: { role?: string } | null;
         };
-        if (data.user?.role !== "customer" && data.user?.role !== "master") {
+        if (data.user?.role !== "customer" && !isStaffRole(data.user?.role)) {
           router.replace(loginPath(pathname));
           return;
         }

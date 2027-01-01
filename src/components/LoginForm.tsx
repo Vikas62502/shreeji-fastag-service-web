@@ -102,7 +102,7 @@ export function LoginForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="sj-card space-y-5 p-5 sm:p-6"
+      className="sj-card space-y-3 p-4 sm:space-y-5 sm:p-6"
     >
       <div>
         <label htmlFor="email" className="sj-label">
@@ -142,7 +142,7 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <div className="rounded-2xl border border-[var(--sj-border)] bg-[var(--sj-alt)] p-4">
+      <div className="rounded-2xl border border-[var(--sj-border)] bg-[var(--sj-alt)] p-3 sm:p-4">
         <div className="flex items-start gap-3">
           <input
             id="consent"
@@ -152,7 +152,7 @@ export function LoginForm() {
             onChange={(event) => setConsent(event.target.checked)}
             aria-labelledby="consent-label"
             aria-invalid={Boolean(errors.consent)}
-            className="mt-1 h-4 w-4 rounded border-[var(--sj-border)] text-[var(--sj-accent-teal)]"
+            className="mt-1 h-5 w-5 rounded border-[var(--sj-border)] text-[var(--sj-accent-teal)]"
             required
           />
           <p id="consent-label" className="text-sm leading-6 text-[var(--sj-text)]">

@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 import { loginPath } from "@/lib/auth-redirect";
-import { isShreejiMaster } from "@/lib/master";
+import { isShreejiStaff } from "@/lib/master";
 
 export function RequireMaster({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -18,13 +18,13 @@ export function RequireMaster({ children }: { children: ReactNode }) {
           return;
         }
         const data = (await response.json()) as {
-          user: { id?: number; role?: string } | null;
+          user: { id?: number; role?: string; master_id?: number | null } | null;
         };
         if (data.user?.role === "customer") {
           router.replace("/buy");
           return;
         }
-        if (!isShreejiMaster(data.user)) {
+        if (!isShreejiStaff(data.user)) {
           router.replace(loginPath(pathname));
           return;
         }
