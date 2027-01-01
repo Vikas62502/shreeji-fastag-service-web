@@ -4,13 +4,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/LoginForm";
 import { useLanguage } from "@/components/LanguageProvider";
-import { company } from "@/lib/company";
 
 export function LoginIntro() {
   const { t } = useLanguage();
   return (
     <main className="sj-page max-w-xl">
-      <h1 className="sj-h1">{t("loginTitle", { brand: company.brandName })}</h1>
+      <h1 className="sj-h1">{t("loginTitle")}</h1>
       <p className="sj-lead">
         {t("loginLeadPrefix")}{" "}
         <Link href="/buy" className="sj-link underline">

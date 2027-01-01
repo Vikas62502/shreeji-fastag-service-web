@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { PwaRegister } from "@/components/PwaRegister";
 import { SkipLink } from "@/components/SkipLink";
 import { company } from "@/lib/company";
 import "./globals.css";
@@ -24,6 +26,25 @@ export const metadata: Metadata = {
   },
   description:
     "Create a Bajaj FASTag order and track it with the order code. No customer ID is required.",
+  applicationName: company.brandName,
+  appleWebApp: {
+    capable: true,
+    title: "Shreeji FASTag",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#3B2F7E",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -40,6 +61,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </div>
           <Footer />
+          <PwaRegister />
+          <InstallAppBanner />
         </LanguageProvider>
       </body>
     </html>

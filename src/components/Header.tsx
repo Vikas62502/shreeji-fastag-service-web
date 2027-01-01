@@ -24,6 +24,7 @@ export function Header() {
     { href: "/buy", label: t("navCreateOrder") },
     { href: "/orders", label: t("navTrackOrder") },
     { href: "/tag-status", label: t("navTagStatus") },
+    { href: "/bajaj/registration", label: t("navRegisterTag") },
   ];
 
   const legalItems = [

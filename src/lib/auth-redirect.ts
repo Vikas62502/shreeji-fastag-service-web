@@ -1,4 +1,4 @@
-const BLOCKED_NEXT = new Set(["/login", "/signup"]);
+const BLOCKED_NEXT = new Set(["/login", "/agent", "/signup"]);
 
 export function safeNextPath(value: string | null | undefined, fallback: string): string {
   if (!value) return fallback;
@@ -9,10 +9,10 @@ export function safeNextPath(value: string | null | undefined, fallback: string)
 }
 
 export function loginPath(nextPath?: string): string {
-  if (!nextPath) return "/login";
-  return `/login?next=${encodeURIComponent(nextPath)}`;
+  if (!nextPath) return "/agent";
+  return `/agent?next=${encodeURIComponent(nextPath)}`;
 }
 
 export function homePathForRole(role?: string): string {
-  return role === "master" ? "/orders" : "/buy";
+  return role === "master" ? "/bajaj/registration" : "/buy";
 }

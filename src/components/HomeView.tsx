@@ -12,7 +12,11 @@ export function HomeView() {
     { href: "/buy", title: t("serviceCreateTitle"), body: t("serviceCreateBody") },
     { href: "/orders", title: t("serviceTrackTitle"), body: t("serviceTrackBody") },
     { href: "/tag-status", title: t("serviceTagTitle"), body: t("serviceTagBody") },
-    { href: "/login", title: t("serviceStaffTitle"), body: t("serviceStaffBody") },
+  ];
+
+  const agentServices = [
+    { href: "/agent", title: t("serviceStaffTitle"), body: t("serviceStaffBody") },
+    { href: "/bajaj/registration", title: t("registerTagTitle"), body: t("registerTagLead") },
   ];
 
   return (
@@ -56,6 +60,22 @@ export function HomeView() {
         <h2 className="sj-h2">{t("whatCustomersCanDo")}</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-2">
           {services.map((service) => (
+            <li key={service.href}>
+              <Link href={service.href} className="sj-service-card">
+                <span className="block text-[15px] font-semibold text-[var(--sj-text)]">
+                  {service.title}
+                </span>
+                <span className="mt-2 block text-sm leading-6">{service.body}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="sj-h2">{t("forAgents")}</h2>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+          {agentServices.map((service) => (
             <li key={service.href}>
               <Link href={service.href} className="sj-service-card">
                 <span className="block text-[15px] font-semibold text-[var(--sj-text)]">

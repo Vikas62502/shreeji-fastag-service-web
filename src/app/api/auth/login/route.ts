@@ -24,6 +24,7 @@ export async function POST(request: Request) {
     email?: string;
     password?: string;
     consent?: boolean;
+    agent?: boolean;
   };
 
   if (!body.consent) {
@@ -46,6 +47,12 @@ export async function POST(request: Request) {
   }
 
   const masterEmail = resolveMasterLoginEmail(identifier);
+  if (body.agent && !masterEmail) {
+    return NextResponse.json(
+      { message: "Invalid email or password" },
+      { status: 401 },
+    );
+  }
   if (masterEmail) {
     try {
       const response = await fetch(backendApiUrl("/login/adminMasterLogin"), {

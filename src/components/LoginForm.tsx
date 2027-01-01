@@ -74,6 +74,7 @@ export function LoginForm() {
           email: email.trim(),
           password,
           consent,
+          agent: true,
         }),
       });
       const data = (await response.json()) as {

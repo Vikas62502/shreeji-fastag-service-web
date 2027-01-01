@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         destination: "/buy",
         permanent: false,
       },
+      {
+        source: "/login",
+        destination: "/agent",
+        permanent: false,
+      },
     ];
   },
   turbopack: {

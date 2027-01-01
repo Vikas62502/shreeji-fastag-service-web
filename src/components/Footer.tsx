@@ -41,6 +41,11 @@ export function Footer() {
                 {t("terms")}
               </Link>
             </li>
+            <li>
+              <Link href="/agent" className="hover:text-white">
+                {t("staffSignIn")}
+              </Link>
+            </li>
           </ul>
         </div>
         <div>

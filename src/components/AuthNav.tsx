@@ -42,14 +42,14 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
     setUser(null);
-    router.push("/login");
+    router.push("/agent");
     router.refresh();
   }
 
   if (!user) {
     return (
       <div className={wrap}>
-        <Link href="/login" className={primary}>
+        <Link href="/agent" className={primary}>
           {t("staffSignIn")}
         </Link>
       </div>
@@ -59,9 +59,14 @@ export function AuthNav({ stacked = false }: { stacked?: boolean }) {
   return (
     <div className={wrap}>
       {user.role === "master" ? (
-        <Link href="/wallet" className={item}>
-          {t("wallet")}
-        </Link>
+        <>
+          <Link href="/bajaj/registration" className={item}>
+            {t("registerTag")}
+          </Link>
+          <Link href="/wallet" className={item}>
+            {t("wallet")}
+          </Link>
+        </>
       ) : null}
       <button type="button" onClick={logout} className={primary}>
         {t("signOut")}
